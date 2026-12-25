@@ -1,0 +1,23 @@
+{
+  "name": "the-bund-after-dark",
+  "version": "1.0.0",
+  "private": true,
+  "description": "外滩夜行 · The Bund After Dark — 从 2D 扁平街景插画推入 3D 霓虹外滩的单文件网页",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "keywords": [
+    "threejs",
+    "shanghai",
+    "the-bund",
+    "webgl",
+    "single-file"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

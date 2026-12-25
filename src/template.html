@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>外滩夜行 · The Bund After Dark</title>
+  <meta name="description" content="一张会走进画里的上海外滩夜景：从 2D 扁平街景插画，推入霓虹灯下的 3D 外滩夜游。" />
+  <meta name="theme-color" content="#05071a" />
+  <meta property="og:title" content="外滩夜行 · The Bund After Dark" />
+  <meta property="og:description" content="点击画面，从一张 2D 夜上海海报走进 3D 外滩。" />
+  <script>/*__VENDOR__*/</script>
+  <style>/*__CSS__*/</style>
+</head>
+<body class="is-loading">
+  <div id="app">
+    <!-- WebGL 3D 场景 -->
+    <canvas id="gl" aria-label="上海外滩夜景 3D 场景"></canvas>
+
+    <!-- 2D 开场插画（按视差分层绘制） -->
+    <canvas id="poster" aria-label="外滩夜景开场插画"></canvas>
+
+    <!-- 氛围与转场叠层 -->
+    <div id="vignette" aria-hidden="true"></div>
+    <div id="warp" aria-hidden="true"></div>
+    <div id="grain" aria-hidden="true"></div>
+    <div id="flash" aria-hidden="true"></div>
+
+    <!-- ============ 开场海报 UI ============ -->
+    <header class="poster-ui poster-top">
+      <div class="brand-mini">
+        <span class="live-dot"></span>
+        <span>THE BUND · SHANGHAI</span>
+      </div>
+      <div class="poster-meta">
+        <span>NIGHT WALK</span>
+        <span class="meta-sep">/</span>
+        <span>NO. 01</span>
+      </div>
+    </header>
+
+    <section class="poster-ui poster-title" aria-label="外滩夜行">
+      <p class="poster-kicker"><span>沪上夜游</span><i></i><span>31.24°N · 121.49°E</span></p>
+      <h1 class="poster-h1">
+        <span class="h1-cn">外滩夜行</span>
+        <span class="h1-en">THE BUND AFTER DARK</span>
+      </h1>
+      <p class="poster-tagline">一轴霓虹，半部上海。<br />今晚，走进这张夜色海报。</p>
+    </section>
+
+    <div class="poster-ui poster-hint" id="posterHint" role="button" tabindex="0" aria-label="点击画面，进入外滩 3D 夜景">
+      <span class="hint-ring"><i></i></span>
+      <span class="hint-copy">
+        <strong>点击画面，走进外滩</strong>
+        <small>滚动滚轮 · 移动鼠标 · 轻触屏幕 也可以进入</small>
+      </span>
+      <span class="hint-arrow" aria-hidden="true">→</span>
+    </div>
+
+    <footer class="poster-ui poster-foot">
+      <span>2D POSTER <b>→</b> 3D NIGHT WALK</span>
+      <span class="foot-mid">霓虹 · 江风 · 万国建筑</span>
+      <span>双击画面 <b>/</b> 可随时回到插画</span>
+    </footer>
+
+    <!-- ============ 3D 漫游 HUD ============ -->
+    <header class="hud hud-top" id="hudTop">
+      <div class="brand-chip">
+        <span class="brand-glyph" aria-hidden="true">夜</span>
+        <div class="brand-text">
+          <strong>外滩夜行</strong>
+          <small>THE BUND AFTER DARK</small>
+        </div>
+      </div>
+      <nav class="hud-actions" aria-label="场景控制">
+        <button class="pill-btn is-on" id="btnTour" type="button" aria-pressed="true" title="暂停 / 继续自动漫游（双击画面）">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="ico-pause" d="M8 5v14M16 5v14"/><path class="ico-play" d="M8 5l11 7-11 7z"/></svg>
+          <span class="btn-label" id="btnTourLabel">漫游中</span>
+        </button>
+        <button class="pill-btn" id="btnSpeed" type="button" title="切换自动漫游速度">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4-4"/><circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/></svg>
+          <span class="btn-label" id="btnSpeedLabel">1.0×</span>
+        </button>
+        <button class="pill-btn" id="btnPoster" type="button" title="回到 2D 开场插画">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 16l4.5-4.5 3.5 3.5 3-2.5L20 17"/><circle cx="9" cy="9.5" r="1.2" fill="currentColor" stroke="none"/></svg>
+          <span class="btn-label">看插画</span>
+        </button>
+        <button class="pill-btn" id="btnFull" type="button" title="全屏 / 退出全屏">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>
+          <span class="btn-label">全屏</span>
+        </button>
+      </nav>
+    </header>
+
+    <footer class="hud hud-bottom" id="hudBottom">
+      <div class="hud-place">
+        <span class="hud-overline">NOW EXPLORING</span>
+        <strong>中山东一路 <i>·</i> 外滩</strong>
+        <small>ZHONGSHAN E-1 RD · SHANGHAI</small>
+      </div>
+
+      <div class="hud-progress" aria-label="外滩漫游进度">
+        <div class="progress-labels">
+          <span>外滩源</span>
+          <span id="tourState">向江畔前行</span>
+          <span>黄浦江畔</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+          <div class="progress-dot" id="progressDot"></div>
+        </div>
+        <div class="progress-hint" id="controlHint">
+          <span>拖拽 环视</span><i>·</i><span>滚轮 / 双指 缩放</span><i>·</i><span>双击 暂停 / 继续</span>
+        </div>
+      </div>
+
+      <div class="hud-side">
+        <span class="side-kicker">NIGHT LINE</span>
+        <strong>31°14′N <i>121°29′E</i></strong>
+      </div>
+    </footer>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <!-- 加载层 -->
+    <div id="loader" aria-live="polite">
+      <div class="loader-inner">
+        <span class="loader-kicker">SHANGHAI · 31.24°N 121.49°E</span>
+        <strong>外滩夜行</strong>
+        <div class="loader-bar"><i></i></div>
+        <small id="loaderText">正在点亮外滩的霓虹…</small>
+      </div>
+    </div>
+
+    <!-- 致命错误提示 -->
+    <div id="fatal" hidden>
+      <div class="fatal-card">
+        <strong>霓虹暂时熄灭了</strong>
+        <p id="fatalText">当前浏览器无法初始化 WebGL，请换用最新版 Chrome / Edge / Safari 打开。</p>
+        <button type="button" id="fatalRetry">重新加载</button>
+      </div>
+    </div>
+  </div>
+  <script>/*__APP__*/</script>
+</body>
+</html>
